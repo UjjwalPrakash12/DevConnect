@@ -25,8 +25,7 @@ public class CreateProjectRequestDTO {
 
     private List<Long> skillIds;
 
-    @Valid
-    private List<ProjectMemberRequestDTO> members;
+    private List<@Valid ProjectMemberRequestDTO> members;
 
     public CreateProjectRequestDTO() {
     }
