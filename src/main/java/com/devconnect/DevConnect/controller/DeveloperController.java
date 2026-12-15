@@ -2,7 +2,10 @@ package com.devconnect.DevConnect.controller;
 
 import com.devconnect.DevConnect.dto.developer.CreateDeveloperRequestDTO;
 import com.devconnect.DevConnect.dto.developer.DeveloperResponseDTO;
-import com.devconnect.DevConnect.model.Developer;
+import com.devconnect.DevConnect.dto.developer.PatchDeveloperRequestDTO;
+import com.devconnect.DevConnect.dto.developer.UpdateDeveloperRequestDTO;
+import com.devconnect.DevConnect.exception.DuplicateResourceException;
+import com.devconnect.DevConnect.exception.ResourceNotFoundException;
 import com.devconnect.DevConnect.service.DeveloperService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -10,102 +13,89 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1/developers")
 public class DeveloperController {
 
-    /*
-    Constructor Injection
-     */
     private final DeveloperService developerService;
 
     public DeveloperController(DeveloperService developerService) {
         this.developerService = developerService;
     }
 
-
     @GetMapping
-    public ResponseEntity<List<Developer>> getAllDevelopers() {
-        List<Developer> allDevelopers = developerService.getAllDevelopers();
+    public ResponseEntity<List<DeveloperResponseDTO>> getAllDevelopers() {
+        List<DeveloperResponseDTO> allDevelopers = developerService.getAllDevelopers();
 
-        if(allDevelopers == null || allDevelopers.isEmpty()) {
+        if (allDevelopers == null || allDevelopers.isEmpty()) {
             return ResponseEntity.noContent().build();
         }
 
         return ResponseEntity.ok(allDevelopers);
     }
 
-    // Path Variable
     @GetMapping("/{id}")
     public ResponseEntity<DeveloperResponseDTO> getDeveloperByID(@PathVariable Long id) {
-        DeveloperResponseDTO responseDTO = developerService.getDeveloperByID(id);
-
-        if(responseDTO == null) {
+        try {
+            return ResponseEntity.ok(developerService.getDeveloperByID(id));
+        } catch (ResourceNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
-
-        return ResponseEntity.ok(responseDTO);
-
     }
 
     @GetMapping("/search")
-    public ResponseEntity<List<Developer>> getDevelopersBySkill(
-            @RequestParam String skill,
-            @RequestParam(required = false) String name,
-            @RequestParam(defaultValue = "0") int cpunt
-    ) {
+    public ResponseEntity<List<DeveloperResponseDTO>> getDevelopersBySkill(@RequestParam String skill) {
+        try {
+            List<DeveloperResponseDTO> developersWithSkill = developerService.getDevelopersBySkill(skill);
 
-        List<Developer> developerWithSkills = developerService.getDevelopersBySkill(skill);
+            if (developersWithSkill == null || developersWithSkill.isEmpty()) {
+                return ResponseEntity.noContent().build();
+            }
 
-        if(developerWithSkills == null || developerWithSkills.isEmpty()) {
-            return ResponseEntity.noContent().build();
+            return ResponseEntity.ok(developersWithSkill);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().build();
         }
-
-        return ResponseEntity.ok(developerWithSkills);
     }
 
     @PostMapping
     public ResponseEntity<DeveloperResponseDTO> addDeveloper(@Valid @RequestBody CreateDeveloperRequestDTO request) {
-
-        DeveloperResponseDTO responseDTO = developerService.addDeveloper(request);
-
-        if(responseDTO == null)
-        {
+        try {
+            DeveloperResponseDTO responseDTO = developerService.addDeveloper(request);
+            return ResponseEntity.status(HttpStatus.CREATED).body(responseDTO);
+        } catch (DuplicateResourceException e) {
             return ResponseEntity.status(HttpStatus.CONFLICT).build();
-        }
-
-        return ResponseEntity.status(HttpStatus.CREATED).body(responseDTO);
-
-    }
-
-//    @PostMapping()
-//    public ResponseEntity<Developer> createDeveloper(@RequestBody Developer developer) {
-//        developer.setId(idCounter.getAndIncrement());
-//        developers.put(developer.getId(), developer);
-//        return ResponseEntity.status(HttpStatus.CREATED).build();
-//    }
-
-
-    @PutMapping("/{id}")
-    public ResponseEntity<Developer> replaceDeveloper(@PathVariable Long id, @RequestBody Developer developer) {
-
-        Developer newDeveloper = developerService.replaceDeveloper(id, developer);
-
-        if(newDeveloper == null) {
+        } catch (ResourceNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
+    }
 
-        return ResponseEntity.ok(newDeveloper);
-
+    @PutMapping("/{id}")
+    public ResponseEntity<DeveloperResponseDTO> replaceDeveloper(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateDeveloperRequestDTO request) {
+        try {
+            return ResponseEntity.ok(developerService.replaceDeveloper(id, request));
+        } catch (ResourceNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        } catch (DuplicateResourceException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).build();
+        }
     }
 
     @PatchMapping("/{id}")
-    public ResponseEntity<Developer> updateDeveloper(@PathVariable Long developerId,
-                                                     Map<String, Object> updatedValues) {
-        return ResponseEntity.ok(developerService.updateDeveloper(developerId, updatedValues));
+    public ResponseEntity<DeveloperResponseDTO> updateDeveloper(
+            @PathVariable Long id,
+            @Valid @RequestBody PatchDeveloperRequestDTO request) {
+        try {
+            return ResponseEntity.ok(developerService.updateDeveloper(id, request));
+        } catch (ResourceNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        } catch (DuplicateResourceException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).build();
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().build();
+        }
     }
-
-
 }
