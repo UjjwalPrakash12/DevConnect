@@ -7,30 +7,23 @@ import com.devconnect.DevConnect.dto.developer.UpdateDeveloperRequestDTO;
 import com.devconnect.DevConnect.exception.DuplicateResourceException;
 import com.devconnect.DevConnect.exception.ResourceNotFoundException;
 import com.devconnect.DevConnect.model.Developer;
-import com.devconnect.DevConnect.model.Skill;
 import com.devconnect.DevConnect.repository.DeveloperRepository;
-import com.devconnect.DevConnect.repository.SkillRepository;
 import com.devconnect.DevConnect.service.DeveloperService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.LinkedHashSet;
+import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 @Service
 public class DeveloperServiceImpl implements DeveloperService {
 
     private final DeveloperRepository developerRepository;
-    private final SkillRepository skillRepository;
+    private final SkillLookupHelper skillLookupHelper;
 
-    public DeveloperServiceImpl(DeveloperRepository developerRepository, SkillRepository skillRepository) {
+    public DeveloperServiceImpl(DeveloperRepository developerRepository, SkillLookupHelper skillLookupHelper) {
         this.developerRepository = developerRepository;
-        this.skillRepository = skillRepository;
+        this.skillLookupHelper = skillLookupHelper;
     }
 
     @Override
@@ -81,7 +74,7 @@ public class DeveloperServiceImpl implements DeveloperService {
         newDeveloper.setYearsOfExperience(requestDTO.getYearsOfExperience());
         newDeveloper.setGithubInURL(gitHubUrl);
         newDeveloper.setLinkedInURL(linkedInUrl);
-        newDeveloper.setSkills(resolveSkills(requestDTO.getSkillIds()));
+        newDeveloper.setSkills(skillLookupHelper.resolveSkills(requestDTO.getSkillIds()));
 
         Developer savedDeveloper = developerRepository.save(newDeveloper);
         return DeveloperResponseDTO.from(savedDeveloper);
@@ -108,7 +101,8 @@ public class DeveloperServiceImpl implements DeveloperService {
         existing.setYearsOfExperience(requestDTO.getYearsOfExperience());
         existing.setGithubInURL(gitHubUrl);
         existing.setLinkedInURL(linkedInUrl);
-        existing.setSkills(resolveSkills(requestDTO.getSkillIds()));
+        existing.setSkills(skillLookupHelper.resolveSkills(requestDTO.getSkillIds()));
+        existing.setUpdatedAt(LocalDateTime.now());
 
         Developer savedDeveloper = developerRepository.save(existing);
         return DeveloperResponseDTO.from(savedDeveloper);
@@ -176,8 +170,9 @@ public class DeveloperServiceImpl implements DeveloperService {
             existing.setLinkedInURL(nextLinkedInUrl);
         }
         if (requestDTO.getSkillIds() != null) {
-            existing.setSkills(resolveSkills(requestDTO.getSkillIds()));
+            existing.setSkills(skillLookupHelper.resolveSkills(requestDTO.getSkillIds()));
         }
+        existing.setUpdatedAt(LocalDateTime.now());
 
         Developer savedDeveloper = developerRepository.save(existing);
         return DeveloperResponseDTO.from(savedDeveloper);
@@ -211,26 +206,6 @@ public class DeveloperServiceImpl implements DeveloperService {
         if (linkedInUrl != null && developerRepository.existsByLinkedInURLIgnoreCaseAndDeveloperIdNot(linkedInUrl, developerId)) {
             throw new DuplicateResourceException("Another developer already exists with LinkedIn URL: " + linkedInUrl);
         }
-    }
-
-    private List<Skill> resolveSkills(List<Long> skillIds) {
-        if (skillIds == null || skillIds.isEmpty()) {
-            return new ArrayList<>();
-        }
-        Set<Long> uniqueIds = new LinkedHashSet<>(skillIds);
-        Map<Long, Skill> skillsById = skillRepository.findAllById(uniqueIds)
-                .stream()
-                .collect(Collectors.toMap(Skill::getSkillId, Function.identity()));
-
-        List<Skill> resolved = new ArrayList<>();
-        for (Long skillId : uniqueIds) {
-            Skill skill = skillsById.get(skillId);
-            if (skill == null) {
-                throw new ResourceNotFoundException("Skill not found with id: " + skillId);
-            }
-            resolved.add(skill);
-        }
-        return resolved;
     }
 
     private String normalizeOptional(String value) {
