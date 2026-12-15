@@ -1,0 +1,199 @@
+{
+  "info": {
+    "name": "DevConnect API - Group B",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "Developers",
+      "item": [
+        {
+          "name": "Create Developer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Aarav Mehta\",\n  \"email\": \"aarav@example.com\",\n  \"phoneNumber\": \"9876543210\",\n  \"bio\": \"Backend Java developer\",\n  \"city\": \"Bengaluru\",\n  \"yearsOfExperience\": 3.5,\n  \"gitHubUrl\": \"https://github.com/aarav\",\n  \"linkedInUrl\": \"https://linkedin.com/in/aarav\",\n  \"skillIds\": [1, 2]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/developers"
+          }
+        },
+        {
+          "name": "Create Second Developer (Member)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Riya Sharma\",\n  \"email\": \"riya@example.com\",\n  \"phoneNumber\": \"9876543211\",\n  \"bio\": \"Frontend React developer\",\n  \"city\": \"Pune\",\n  \"yearsOfExperience\": 2.0,\n  \"gitHubUrl\": \"https://github.com/riya\",\n  \"skillIds\": [4]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/developers"
+          }
+        },
+        {
+          "name": "List All Developers",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/developers"
+          }
+        },
+        {
+          "name": "Get Developer By ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/developers/1"
+          }
+        },
+        {
+          "name": "Get Unknown Developer (404)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/developers/9999"
+          }
+        },
+        {
+          "name": "Full Update Developer (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Aarav Mehta\",\n  \"email\": \"aarav@example.com\",\n  \"phoneNumber\": \"9876543210\",\n  \"bio\": \"Senior Spring Boot developer\",\n  \"city\": \"Hyderabad\",\n  \"yearsOfExperience\": 4.0,\n  \"gitHubUrl\": \"https://github.com/aarav-mehta\",\n  \"linkedInUrl\": \"https://linkedin.com/in/aarav\",\n  \"skillIds\": [1, 2, 3]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/developers/1"
+          }
+        },
+        {
+          "name": "Partial Update Developer (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bio\": \"Distributed systems and Spring Boot developer\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/developers/1"
+          }
+        },
+        {
+          "name": "Search Developers By Skill (Match)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/developers/search?skill=java"
+          }
+        },
+        {
+          "name": "Search Developers By Skill (No Match - 204)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/developers/search?skill=Rust"
+          }
+        },
+        {
+          "name": "Get Projects For Developer",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/developers/1/projects"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Projects",
+      "item": [
+        {
+          "name": "Create Project",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"DevConnect API\",\n  \"description\": \"Developer networking and project collaboration API\",\n  \"status\": \"IN_PROGRESS\",\n  \"ownerId\": 1,\n  \"skillIds\": [1, 2, 3],\n  \"members\": [\n    { \"developerId\": 1, \"role\": \"OWNER\" },\n    { \"developerId\": 2, \"role\": \"CONTRIBUTOR\" }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/projects"
+          }
+        },
+        {
+          "name": "List All Projects",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/projects"
+          }
+        },
+        {
+          "name": "Get Project By ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/projects/1"
+          }
+        },
+        {
+          "name": "Get Unknown Project (404)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/projects/9999"
+          }
+        },
+        {
+          "name": "Full Update Project (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"DevConnect Platform v2\",\n  \"description\": \"Updated collaboration platform\",\n  \"status\": \"OPEN\",\n  \"ownerId\": 1,\n  \"skillIds\": [1, 4],\n  \"members\": [\n    { \"developerId\": 2, \"role\": \"ADMIN\" }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/projects/1"
+          }
+        },
+        {
+          "name": "Partial Update Project (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"COMPLETED\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/projects/1"
+          }
+        },
+        {
+          "name": "Search Projects By Skill (Match)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/projects/search?skill=react"
+          }
+        },
+        {
+          "name": "Search Projects By Skill (No Match - 204)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/projects/search?skill=Go"
+          }
+        },
+        {
+          "name": "Get Projects By Developer ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/projects/developer/2"
+          }
+        }
+      ]
+    }
+  ]
+}
